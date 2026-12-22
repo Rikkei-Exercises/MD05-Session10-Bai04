@@ -1,0 +1,22 @@
+# 1. Kiem tra IP va ket noi SSH tu Windows PowerShell vao WSL2
+hostname -I
+# Chay tren Windows PowerShell:
+# ssh -i ~\.ssh\id_ed25519 deploy@172.27.167.48
+
+# 2. Cau hinh UFW (mo SSH truoc khi enable)
+sudo apt-get update && sudo apt-get install -y ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp
+sudo ufw allow 8080/tcp
+sudo ufw enable
+sudo ufw status verbose
+
+# 3. Chay 2 container Nginx o cong 8080 va 8081
+docker run -d --name nginx-8080 -p 8080:80 nginx:alpine
+docker run -d --name nginx-8081 -p 8081:80 nginx:alpine
+docker ps --format "table {{.Names}}\t{{.Ports}}\t{{.Status}}"
+
+# 4. Kiem tra truy cap tu Windows PowerShell (8080 OK, 8081 fail)
+# Test-NetConnection -ComputerName 172.27.167.48 -Port 8080
+# Test-NetConnection -ComputerName 172.27.167.48 -Port 8081
